@@ -1,65 +1,82 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import { MainLayout } from "@/components/layout/main-layout";
+import { Button } from "@/components/ui/button";
+import { Loader2, RotateCcw, Download } from "lucide-react";
+import { getOverviewData, OverviewData } from "@/app/actions/overview";
+import { HealthScore } from "@/components/dashboard/overview/health-score";
+import { StatsCards } from "@/components/dashboard/overview/stats-cards";
+import { CoreHealthCheck } from "@/components/dashboard/overview/core-health-check";
+import { ServiceGroup } from "@/components/dashboard/overview/service-group";
+import { TrialBanner } from "@/components/content/trial-banner";
 
-export default function Home() {
+export default async function OverviewPage() {
+  const data: OverviewData | null = await getOverviewData();
+
+  if (!data) {
+    return (
+      <MainLayout>
+        <div className="flex flex-col items-center justify-center p-20 text-center space-y-6">
+          <div className="space-y-2">
+            <h1 className="text-2xl font-bold">Authentication Required</h1>
+            <p className="text-muted-foreground">Please sign in to view the security overview.</p>
+          </div>
+          <Button asChild>
+            <a href="/api/auth/signin">Sign In with Google</a>
+          </Button>
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <MainLayout>
+      <div className="flex flex-col flex-1">
+        {/* Header */}
+        <div className="px-6 py-4 flex items-center justify-between border-b">
+          <h1 className="text-xl font-bold text-foreground">Overview</h1>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" className="h-8 text-[11px] border-muted-foreground/20 bg-card/30 text-muted-foreground">
+              <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Run New Scan
+            </Button>
+            <Button variant="outline" size="sm" className="h-8 text-[11px] border-muted-foreground/20 bg-card/30 text-muted-foreground">
+              <Download className="w-3.5 h-3.5 mr-1.5" /> Export PDF
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        <TrialBanner />
+
+        <div className="flex-1 px-6 py-6 space-y-8">
+          {/* Top Stats Row */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 h-64">
+            {/* Health Score - Takes up left half */}
+            <HealthScore score={data.healthScore} />
+
+            {/* Right Side Stats - Split into 2 */}
+            <StatsCards
+              secureCount={data.secureSettingsCount}
+              riskCount={data.riskCount}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
+
+          {/* Core Security Health Check */}
+          <CoreHealthCheck
+            passed={data.criticalPassed}
+            total={data.criticalTotal}
+          />
+
+          {/* API Controls / Services List */}
+          <div className="space-y-6">
+            {data.services.map((service) => (
+              <ServiceGroup
+                key={service.name}
+                title={`${service.name.toUpperCase()} > SECURITY SETTINGS`}
+                items={service.items}
+              />
+            ))}
+          </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </MainLayout>
   );
 }
