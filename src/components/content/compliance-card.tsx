@@ -8,11 +8,15 @@ import {
     Info,
     ArrowRight,
     ShieldCheck,
-    ExternalLink
+    ExternalLink,
+    Wrench,
+    Loader2,
+    AlertTriangle
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { getAdminConsoleUrl } from "@/app/actions/policies";
 
 interface ComplianceCardProps {
     id: string;
@@ -25,9 +29,11 @@ interface ComplianceCardProps {
     appliedTo: string[];
     targetsCount: number;
     learnMoreUrl?: string;
+    onSettingFixed?: () => void;
 }
 
 export function ComplianceCard({
+    id,
     title,
     subtitle,
     status,
@@ -36,9 +42,13 @@ export function ComplianceCard({
     description,
     appliedTo,
     targetsCount,
-    learnMoreUrl
+    learnMoreUrl,
+    onSettingFixed
 }: ComplianceCardProps) {
     const [expanded, setExpanded] = useState(false);
+    const [fixing, setFixing] = useState(false);
+    const [fixError, setFixError] = useState<string | null>(null);
+    const [fixSuccess, setFixSuccess] = useState(false);
 
     const statusColors = {
         Compliant: "bg-green-500/20 text-green-400 border-green-500/30",
@@ -51,6 +61,28 @@ export function ComplianceCard({
             window.open(learnMoreUrl, "_blank", "noopener,noreferrer");
         } else {
             console.warn("No documentation URL available for this policy.");
+        }
+    };
+
+    const handleFixSetting = async (e: React.MouseEvent) => {
+        e.stopPropagation();
+        setFixing(true);
+        setFixError(null);
+        setFixSuccess(false);
+
+        try {
+            const result = await getAdminConsoleUrl(subtitle);
+            if (result.success && result.adminConsoleUrl) {
+                window.open(result.adminConsoleUrl, "_blank", "noopener,noreferrer");
+                // We mark it as success to show that we've followed the link
+                setFixSuccess(true);
+            } else {
+                setFixError(result.message);
+            }
+        } catch (error: any) {
+            setFixError(error.message || "Failed to open Admin Console");
+        } finally {
+            setFixing(false);
         }
     };
 
@@ -155,19 +187,52 @@ export function ComplianceCard({
                             <span>최상의 보안성을 유지하려면 권장 설정을 적용하십시오.</span>
                         </div>
 
-                        <div className="flex gap-2">
+                        <div className="flex gap-2 items-center">
+                            {fixError && (
+                                <span className="text-[10px] text-red-400 flex items-center gap-1">
+                                    <AlertTriangle className="w-3 h-3" />
+                                    {fixError}
+                                </span>
+                            )}
+                            {fixSuccess && (
+                                <span className="text-[10px] text-green-400 flex items-center gap-1">
+                                    <CheckCircle2 className="w-3 h-3" />
+                                    Admin Console opened.
+                                </span>
+                            )}
+                            {status !== "Compliant" && !fixSuccess && (
+                                <Button
+                                    size="sm"
+                                    className="h-7 text-[10px] px-3 bg-emerald-600 hover:bg-emerald-700 text-white"
+                                    onClick={handleFixSetting}
+                                    disabled={fixing}
+                                >
+                                    {fixing ? (
+                                        <><Loader2 className="w-3 h-3 mr-1.5 animate-spin" /> opening...</>
+                                    ) : (
+                                        <><Wrench className="w-3 h-3 mr-1.5" /> Fix in Admin Console</>
+                                    )}
+                                </Button>
+                            )}
                             <Button
                                 size="sm"
                                 variant="outline"
                                 className="h-7 text-[10px] px-3 border-muted-foreground/30"
-                                onClick={handleLearnMore}
+                                onClick={(e) => { e.stopPropagation(); handleLearnMore(); }}
                                 disabled={!learnMoreUrl}
                             >
                                 Learn More <ExternalLink className="w-2.5 h-2.5 ml-1" />
                             </Button>
-                            <Button size="sm" variant="destructive" className="h-7 text-[10px] px-3 bg-red-900/20 text-red-500 hover:bg-red-900/30 border-red-500/30 border">
-                                Restore
-                            </Button>
+                            {status !== "Compliant" && (
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="h-7 text-[10px] px-3 border-muted-foreground/30 text-muted-foreground"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
+                                    Accept Risk
+                                </Button>
+                            )}
                         </div>
                     </div>
                 </div>

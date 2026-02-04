@@ -8,7 +8,7 @@ import { ComplianceCard } from "@/components/content/compliance-card";
 import { Button } from "@/components/ui/button";
 import { RotateCcw, Download, FileJson, Loader2, AlertTriangle } from "lucide-react";
 import { getAllIssues } from "@/app/actions/overview";
-import { DashboardItem } from "@/lib/policies-api";
+import { DashboardItem } from "@/lib/policy-definitions";
 
 export default function IssuesPage() {
     const [data, setData] = useState<DashboardItem[]>([]);
@@ -71,7 +71,7 @@ export default function IssuesPage() {
                         </div>
                     ) : data.length > 0 ? (
                         data.map((item) => (
-                            <ComplianceCard key={item.id} {...item} />
+                            <ComplianceCard key={item.id} {...item} onSettingFixed={loadData} />
                         ))
                     ) : (
                         <div className="text-center py-20 border-2 border-dashed rounded-lg bg-card/10">

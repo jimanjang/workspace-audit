@@ -2,7 +2,8 @@
 
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { fetchPoliciesByService, DashboardItem } from "@/lib/policies-api";
+import { getPolicies } from "@/app/actions/policies";
+import { DashboardItem } from "@/lib/policies-api";
 import { POLICY_DEFINITIONS } from "@/lib/policy-definitions";
 
 export interface OverviewData {
@@ -51,7 +52,7 @@ export async function getOverviewData(): Promise<OverviewData | null> {
     const serviceResults = await Promise.all(
         SERVICES.map(async (service) => {
             try {
-                const items = await fetchPoliciesByService(service.id, session.accessToken);
+                const items = await getPolicies(service.id);
                 return { name: service.name, items };
             } catch (error) {
                 console.error(`Error fetching ${service.name}:`, error);

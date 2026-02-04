@@ -1,7 +1,7 @@
 "use client";
 
 import { ComplianceCard } from "@/components/content/compliance-card";
-import { DashboardItem } from "@/lib/policies-api";
+import { DashboardItem } from "@/lib/policy-definitions";
 import { LayoutGrid } from "lucide-react";
 
 interface ServiceGroupProps {

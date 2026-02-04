@@ -1,3 +1,16 @@
+export interface DashboardItem {
+    id: string;
+    title: string;
+    subtitle: string;
+    status: "Compliant" | "Accepted" | "High";
+    current: string;
+    recommended: string;
+    description: string;
+    appliedTo: string[];
+    targetsCount: number;
+    learnMoreUrl?: string;
+}
+
 export interface ValueExplanation {
     value: string;
     label: string;
@@ -11,6 +24,7 @@ export interface PolicyDefinition {
     recommendedValue: string;
     recommendedLabel: string;
     learnMoreUrl?: string;
+    adminConsoleUrl?: string; // URL to Admin Console for manual fix
     critical?: boolean; // New field to identify core security policies
     values: Record<string, string>; // Mapping of technical value to human-readable label
 }
@@ -24,6 +38,7 @@ export const POLICY_DEFINITIONS: Record<string, PolicyDefinition> = {
         recommendedValue: "DISALLOWED",
         recommendedLabel: "공유 허용 안함",
         learnMoreUrl: "https://support.google.com/a/answer/60781",
+        adminConsoleUrl: "https://admin.google.com/ac/appsettings/55656082996/sharing",
         critical: true,
         values: {
             "DISALLOWED": "공유 허용 안함",
@@ -51,6 +66,7 @@ export const POLICY_DEFINITIONS: Record<string, PolicyDefinition> = {
         recommendedValue: "CREATOR_ORG_UNIT",
         recommendedLabel: "조직 단위별 설정 따름",
         learnMoreUrl: "https://support.google.com/a/answer/7337469",
+        adminConsoleUrl: "https://admin.google.com/ac/appsettings/55656082996/shareddrivesettings",
         values: {
             "CREATOR_ORG_UNIT": "조직 단위별 설정 따름",
             "CUSTOM_ORG_UNIT": "특정 조직 단위로 제한"
@@ -90,6 +106,7 @@ export const POLICY_DEFINITIONS: Record<string, PolicyDefinition> = {
         recommendedValue: "TRUE",
         recommendedLabel: "공유 허용 (보안 강화)",
         learnMoreUrl: "https://support.google.com/a/answer/7684332",
+        adminConsoleUrl: "https://admin.google.com/ac/appsettings/55656082996/confidentialmode",
         values: {
             "TRUE": "사용함",
             "FALSE": "사용 안함"
@@ -102,6 +119,7 @@ export const POLICY_DEFINITIONS: Record<string, PolicyDefinition> = {
         recommendedValue: "TRUE",
         recommendedLabel: "사용 (강력 권장)",
         learnMoreUrl: "https://support.google.com/a/answer/7380041",
+        adminConsoleUrl: "https://admin.google.com/ac/appsettings/55656082996/safety",
         critical: true,
         values: {
             "TRUE": "사용함",
@@ -159,6 +177,7 @@ export const POLICY_DEFINITIONS: Record<string, PolicyDefinition> = {
         recommendedValue: "TRUE",
         recommendedLabel: "Enforce Immediately",
         learnMoreUrl: "https://support.google.com/a/answer/9176657",
+        adminConsoleUrl: "https://admin.google.com/ac/security/2sv",
         critical: true,
         values: {
             "TRUE": "Enforced",
@@ -201,6 +220,7 @@ export const POLICY_DEFINITIONS: Record<string, PolicyDefinition> = {
         recommendedValue: "FALSE",
         recommendedLabel: "Don't allow users to access any third-party apps",
         learnMoreUrl: "https://support.google.com/a/answer/7281227",
+        adminConsoleUrl: "https://admin.google.com/ac/owl/list?tab=configuredApps",
         critical: true,
         values: {
             "TRUE": "Allow users to access third-party apps that only ask for basic info",

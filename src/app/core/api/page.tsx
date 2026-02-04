@@ -8,7 +8,7 @@ import { ComplianceCard } from "@/components/content/compliance-card";
 import { Button } from "@/components/ui/button";
 import { RotateCcw, Download, FileJson, Loader2 } from "lucide-react";
 import { getPolicies } from "@/app/actions/policies";
-import { DashboardItem } from "@/lib/policies-api";
+import { DashboardItem } from "@/lib/policy-definitions";
 
 export default function ApiControlsPage() {
     const [data, setData] = useState<DashboardItem[]>([]);

@@ -8,7 +8,7 @@ export const authOptions: NextAuthOptions = {
             clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
             authorization: {
                 params: {
-                    scope: "openid email profile https://www.googleapis.com/auth/cloud-identity.policies.readonly https://www.googleapis.com/auth/admin.directory.orgunit.readonly",
+                    scope: "openid email profile https://www.googleapis.com/auth/cloud-identity.policies https://www.googleapis.com/auth/admin.directory.orgunit.readonly",
                     access_type: "offline",
                     prompt: "consent",
                 },
